@@ -13,9 +13,9 @@ Denne guide beskriver udrulning af den nye DBS-integration (v2) pr. kommune.
 |---|---|---|
 | `dbs.platform.client.base-path` | Ja | Base URL for DBS Platform API |
 | `dbs.platform.client.api-key` | Ja | API-nøgle modtaget fra kommunen |
-| `os2compliance.integrations.dbs.backfillFrom` | Ja (første gang) | Dato hvorfra historiske tilsyn hentes (YYYY-MM-DD) |
-| `os2compliance.integrations.dbs.enabled` | Nej | Skal være `true` (default). Styrer om DBS-sync kører |
-| `os2compliance.integrations.dbs.platform.cron` | Nej | Cron-udtryk for sync-skema. Default: `0 0 3 * * *` (kl. 03:00) |
+| `os2compliance.integrations.dbs.backfillFrom` | Ja (første gang) | Dato hvorfra historiske tilsyn hentes (YYYY-MM-DD). Default: `2026-01-01` |
+| `os2compliance.integrations.dbs.enabled` | Ja | Skal være `true`. Default er `false`, og så kører DBS-sync ikke |
+| `os2compliance.integrations.dbs.platform.cron` | Nej | Cron-udtryk for sync-skema. Default: `0 0 3 * * *` (kl. 03:00), men kan være sat pr. kommune |
 
 ## Udrulningsprocedure pr. kommune
 
@@ -28,16 +28,17 @@ Kommunen opretter en API-nøgle i DBS-platformen og sender den sikkert via `kund
 Tilføj til kommunens konfiguration:
 
 ```properties
-dbs.platform.client.base-path=https://api.dbstilsyn.dk
+dbs.platform.client.base-path=https://api.dbsplatformen.dk
 dbs.platform.client.api-key=<nøgle fra kommunen>
 os2compliance.integrations.dbs.backfillFrom=<dato for nedlukning af gammel integration>
+os2compliance.integrations.dbs.enabled=true
 ```
 
-Når `base-path` er sat, aktiveres den nye integration automatisk ved næste deploy. Den gamle integration deaktiveres automatisk (via `@ConditionalOnMissingBean`).
+Det er `enabled=true`, der starter syncen — `base-path` og `api-key` aktiverer ikke noget i sig selv. Den gamle DBS-integration findes ikke længere i koden og skal ikke slås fra.
 
 ### 3. Deploy og verificér backfill
 
-Deploy applikationen. Ved næste cron-kørsel (default kl. 03:00) sker følgende automatisk:
+Deploy applikationen. Ved næste cron-kørsel (se `platform.cron` ovenfor) sker følgende automatisk:
 
 1. Sync-tasken opdager at der ikke findes et tidligere sync-timestamp
 2. `backfillFrom`-datoen bruges som `publishedAfter`-filter mod API'et
@@ -51,10 +52,12 @@ Søg efter følgende log-linjer for at bekræfte:
 
 ```
 INFO  - Started: DBS Platform Sync
-INFO  - Backfill run with publishedAfter=<dato>
+INFO  - Backfill run (no previous sync)
+INFO  - Fetching audits from DBS Platform API with publishedAfter=<dato> (our clock: <tidspunkt>)
 INFO  - Fetched <antal> audits from DBS Platform API
-INFO  - DBS Platform sync result: <N> new suppliers, <N> new systems, <N> new oversights, <N> updated oversights
 INFO  - Kitos cutover: <N> matched via kitos_uuid, <N> without match
+INFO  - DBS Platform sync result: <N> new suppliers, <N> new systems, <N> new oversights, <N> updated oversights (of which <N> republished)
+INFO  - Advancing dbs_platform_last_sync to <tidspunkt>
 INFO  - Finished: DBS Platform Sync in <N> ms
 ```
 
@@ -68,24 +71,36 @@ Ting at tjekke:
 
 Når backfill er kørt succesfuldt, kan `backfillFrom` fjernes fra konfigurationen. Den bruges kun når der ikke er et eksisterende sync-timestamp, så den har ingen effekt efter første kørsel.
 
+## Fornyelse af API-nøgle
+
+API-nøgler fra DBS-platformen udløber. Kommunen opretter en ny og sender den via `kundenet.digital-identity.dk`.
+
+1. Udskift `dbs.platform.client.api-key` i kommunens konfiguration
+2. Deploy — nøglen læses kun ved opstart
+3. Bekræft efter næste cron-kørsel, at loggen viser `Finished: DBS Platform Sync` — den skrives ikke, hvis kaldet til DBS fejler
+4. Bed kommunen deaktivere den gamle nøgle i DBS-platformen, hvis den ikke allerede er udløbet
+
+`backfillFrom` skal ikke sættes igen. Sync-timestampet rykker ikke, mens nøglen er udløbet, så tilsyn udgivet i mellemtiden hentes ved første kørsel med den nye nøgle.
+
 ## Håndtering af fejlscenarier
 
-### Ugyldig eller manglende API-nøgle
+### Ugyldig, udløbet eller manglende API-nøgle
 
-Loggen viser:
+Loggen viser en af:
 
 ```
-ERROR - DBS Platform API error: HTTP 401 - Unauthorized
+ERROR - DBS Platform API error: HTTP 401 UNAUTHORIZED - …
+ERROR - DBS Platform API error: HTTP 403 FORBIDDEN - …
 ```
 
-Løsning: Verificér at `dbs.platform.client.api-key` er korrekt konfigureret og at nøglen er aktiv i DBS-platformen.
+Løsning: Verificér at `dbs.platform.client.api-key` er korrekt konfigureret og at nøglen er aktiv i DBS-platformen. Er nøglen udløbet, se [Fornyelse af API-nøgle](#fornyelse-af-api-nøgle).
 
 ### API rate limiting
 
 Loggen viser:
 
 ```
-ERROR - DBS Platform API error: HTTP 429 - Too Many Requests
+ERROR - DBS Platform API error: HTTP 429 TOO_MANY_REQUESTS - …
 ```
 
 Løsning: Sync forsøges automatisk igen ved næste cron-kørsel. Hvis problemet fortsætter, kontakt DBS.
@@ -118,5 +133,5 @@ Hvis "without match" er højt i loggen, skyldes det at systemerne i DBS ikke har
 Hvis det er nødvendigt at køre sync helt forfra:
 
 1. Slet sync-timestampet fra `settings`-tabellen: `DELETE FROM settings WHERE setting_key = 'dbs_platform_last_sync';`
-2. Sæt `backfillFrom` til den ønskede startdato
+2. Sæt `backfillFrom` til den ønskede startdato — ellers bruges `2026-01-01`
 3. Ved næste cron-kørsel hentes alt fra den dato igen (idempotent)
