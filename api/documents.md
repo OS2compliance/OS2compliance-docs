@@ -74,6 +74,7 @@ current version. Send the complete entity back. `204 No Content` ·
 
 | Field | Type | Notes |
 |---|---|---|
+| `id` | integer | Internal ID in OS2compliance. Read-only |
 | `version` | integer | **Required** on update; must match current version |
 | `name` | string | **Required** |
 | `responsibleUser` | [User](users#the-user-object) | On write, send `{ "uuid": "..." }` |
@@ -82,15 +83,17 @@ current version. Send the complete entity back. `204 No Content` ·
 | `description` | string | |
 | `link` | string | Link to the document, e.g. `http://someurl.com/filename.doc` |
 | `documentVersion` | string | The document's own version label, e.g. `1.2b` |
-| `revisionInterval` | enum | `NONE`, `HALF_YEARLY`, `YEARLY`, `EVERY_SECOND_YEAR`, `EVERY_THIRD_YEAR` |
+| `revisionInterval` | enum | `NONE`, `HALF_YEARLY`, `YEARLY`, `EVERY_SECOND_YEAR`, `EVERY_THIRD_YEAR`, `EVERY_FOURTH_YEAR` |
 | `nextRevision` | date | |
-| `includeInYearWheel` | boolean | Update only — include the revision in the year wheel |
+| `includeInYearWheel` | boolean | Include the revision in the year wheel. Left out on update, the current value is kept |
 
 ### The `Document` object (v1)
 
 Identical to v2 except that the document type is the fixed enum field
 `documentType` (values listed in the table above) instead of
-`documentTypeIdentifier`.
+`documentTypeIdentifier`, and that `id` and `includeInYearWheel` are not
+returned. On update, leaving `includeInYearWheel` out removes the revision from
+the year wheel.
 
 ### Example — create request (v2)
 
