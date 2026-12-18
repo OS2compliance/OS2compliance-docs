@@ -15,4 +15,4 @@ Is used to fetch users and organisations, in time hopefully KLE as well.
 Simple SMTP client for e-mail integration.  
   
 ## DBS Platform
-Synkroniserer tilsyn (oversights), leverandører og systemer fra DBS-platformen pr. kommune.  
+Synkroniserer tilsyn (oversights), leverandører og systemer fra DBS-platformen pr. kommune. Se [DBS Platform](dbs.md) for driftsguiden og [vejledningen til kommuner](dbs.md#vejledning-opsætning-af-servicemodul-der-giver-integrationer-med-dbs-platformen) om oprettelse af integrationen.  

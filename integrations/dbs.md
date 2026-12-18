@@ -7,6 +7,8 @@ has_children: false
 # DBS Platform — Driftsguide
 Denne guide beskriver udrulning af den nye DBS-integration (v2) pr. kommune.
 
+Er I kommune og skal oprette integrationen eller forny API-nøglen? Se [vejledningen til opsætning i DBS Platformen](#vejledning-opsætning-af-servicemodul-der-giver-integrationer-med-dbs-platformen).
+
 ## Konfigurationsoversigt
 
 | Property | Påkrævet | Beskrivelse |
