@@ -45,7 +45,7 @@ All integrations to external services are **outbound HTTPS calls initiated by OS
 | KLE-Online | Outbound, read | Nightly synchronisation of the KLE taxonomy (main groups, groups, subjects). A bundled snapshot is used until the first sync. |
 | [Mail (SMTP)](integrations/mail.md) | Outbound | Deadline reminders, notifications and report delivery. STARTTLS on port 587. |
 | SAML 2.0 IdP | Inbound login | User authentication — see below. |
-| REST API clients | Inbound | Lets other municipal systems read and write assets, documents and suppliers, and read organisations and users. See the [API reference](api/api.md). |
+| REST API clients | Inbound | Lets other municipal systems read and write assets, registers, risk assessments, tasks, documents, suppliers and most other data. See the [API reference](api/api.md). |
 
 Every integration is individually enabled/disabled and scheduled through configuration — see the [list of configuration properties](hosting.md#list-of-configuration-properties).
 
@@ -100,7 +100,7 @@ Roles are delivered as a SAML claim (claim name and values are configurable); su
 | `ROLE_begrænset` | Limited user — restricted section access |
 | `ROLE_læs_kun` | Read-only |
 
-**The REST API authenticates with API keys**, not SAML. Each consuming system gets its own key, which it sends in the `ApiKey` HTTP header. API clients are managed directly in the database (the `api_clients` table) — there is no UI for administering them. See [authentication](api/authentication.md).
+**The REST API authenticates with API keys**, not SAML. Each consuming system gets its own key, which it sends in the `ApiKey` HTTP header. Administrators manage the keys under Administration > Integrationer, where a key can be made read-only, blocked or renewed. See [authentication](api/authentication.md).
 
 ## Deployment view
 

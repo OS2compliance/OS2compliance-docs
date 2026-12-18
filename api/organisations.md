@@ -9,8 +9,11 @@ nav_order: 5
 
 Base path: `/api/v1/organisations`
 
-Organisation units are **read only** through the API. They are identified by a
-UUID (the fkOrg UUID).
+Organisation units are identified by a UUID (the fkOrg UUID).
+
+> **NOTICE!** If organisation data is synchronised from FK Organisation
+> (OS2sync), units not in the synchronised hierarchy are deactivated by the
+> next synchronisation run.
 
 ## Endpoints
 
@@ -18,6 +21,8 @@ UUID (the fkOrg UUID).
 |---|---|---|
 | `GET` | `/api/v1/organisations` | List all organisation units (paged) |
 | `GET` | `/api/v1/organisations/{uuid}` | Fetch a single organisation unit |
+| `POST` | `/api/v1/organisations` | Create an organisation unit |
+| `PUT` | `/api/v1/organisations/{uuid}` | Update an organisation unit |
 
 ### List
 
@@ -30,16 +35,33 @@ objects. `200 OK` · `401 Unauthorized`.
 `GET /api/v1/organisations/{uuid}` — `200 OK` · `404 Not Found` ·
 `401 Unauthorized`.
 
+### Create
+
+`POST /api/v1/organisations` — `uuid` is generated if left out, `active`
+defaults to `true`, and `parentUuid` is left out for a root unit. Returns the
+created unit.
+
+`201 Created` · `400 Bad Request` (parent not found) · `409 Conflict` (`uuid`
+taken) · `401 Unauthorized`.
+
+### Update
+
+`PUT /api/v1/organisations/{uuid}` — send `name`, `parentUuid` and `active`.
+There is no `version` check — concurrent updates are last-write-wins.
+
+`204 No Content` · `400 Bad Request` (parent not found, or it would make the
+hierarchy cyclic) · `404 Not Found` · `401 Unauthorized`.
+
 ---
 
 ## The `Organisation` object
 
 | Field | Type | Notes |
 |---|---|---|
-| `uuid` | string | The fkOrg UUID of the organisation unit |
-| `name` | string | Name of the organisation unit |
+| `uuid` | string | The fkOrg UUID of the organisation unit. Create only, generated if left out |
+| `name` | string | **Required.** Name of the organisation unit |
 | `parentUuid` | string | UUID of the parent unit (empty for the root) |
-| `active` | boolean | Whether the unit is currently active |
+| `active` | boolean | Whether the unit is currently active. **Required** on update |
 
 ### Example — fetch response
 
