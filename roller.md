@@ -18,7 +18,7 @@ OS2compliance har et antal roller, der styrer hvad en bruger kan se og redigere 
 | Administrator | Har samme rettigheder som en superbruger<br>Har mulighed for at justere systemindstillinger (via tandhjulet i øverste højre hjørne)<br>Administratoren har også adgang til at konfigurere trusselskatalog, konsekvensanalyse og hændelser |
 
 ## Afgrænsning til moduler
-Læseadgang, Begrænset adgang og Bruger kan afgrænses til udvalgte moduler med modulroller — én pr. modul — enten fra FK-adgangsstyring eller tildelt direkte på brugeren. Har en bruger modulroller, vises kun de moduler i menuen, og andre moduler kan heller ikke åbnes via adressen. Uden adgang til Dashboard lander brugeren på det første modul, brugeren har adgang til.
+Læseadgang, Begrænset adgang og Bruger kan afgrænses til udvalgte moduler med modulroller fra FK-adgangsstyring — én pr. modul. Har en bruger modulroller, vises kun de moduler i menuen, og andre moduler kan heller ikke åbnes via adressen. Uden adgang til Dashboard lander brugeren på det første modul, brugeren har adgang til.
 
 Grundrollen bestemmer fortsat, hvad brugeren må i modulet. Administrator og Superbruger påvirkes ikke af modulroller.
 
